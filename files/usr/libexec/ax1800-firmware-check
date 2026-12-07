@@ -11,10 +11,17 @@ printf 'installed %s %s\n' "$version" "$revision"
 work=$(mktemp -d)
 trap 'rm -f "$work/upstream" "$work/project"; rmdir "$work"' EXIT
 
-if wget -q -T 8 -O "$work/upstream" 'https://sysupgrade.immortalwrt.org/json/v1/overview.json'; then
-    jsonfilter -i "$work/upstream" -e '@.latest[*]' |
-        grep -Ex '[0-9]+\.[0-9]+\.[0-9]+' |
-        sed 's/^/upstream /' || :
+upstream=
+if wget -q -T 6 -O "$work/upstream" 'https://downloads.immortalwrt.org/.versions.json'; then
+    upstream=$(jsonfilter -i "$work/upstream" -e '@.stable_version' |
+        grep -Ex '[0-9]+\.[0-9]+\.[0-9]+' || :)
+fi
+if [ -z "$upstream" ] && wget -q -T 6 -O "$work/upstream" 'https://sysupgrade.immortalwrt.org/json/v1/overview.json'; then
+    upstream=$(jsonfilter -i "$work/upstream" -e '@.latest[*]' |
+        grep -Ex '[0-9]+\.[0-9]+\.[0-9]+' || :)
+fi
+if [ -n "$upstream" ]; then
+    printf '%s\n' "$upstream" | sed 's/^/upstream /'
 fi
 
 if printf '%s\n' "$repository" | grep -Eq '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'; then

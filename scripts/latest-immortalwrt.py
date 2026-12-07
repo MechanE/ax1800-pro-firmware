@@ -5,8 +5,9 @@ import sys
 
 
 overview = json.load(sys.stdin)
+raw_versions = overview.get("latest", [overview.get("stable_version")])
 versions = [
-    version for version in overview["latest"]
+    version for version in raw_versions
     if isinstance(version, str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
 ]
 if not versions:

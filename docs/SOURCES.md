@@ -8,7 +8,7 @@
 | Honk | [Dae Universe OpenWrt 软件包](https://github.com/daeuniverse/openwrt-packages/tree/2feceaca37f9f54754a95a574a86220f508854ac) 和对应 [Honk 上游](https://github.com/daeuniverse/honk)。 |
 | 猫点饭主题 | [猫点饭主题源码](https://github.com/huladabang/luci-theme-maofan/tree/938b93a515b83aab98c50393a21174984af80de6)，Apache-2.0。仓库保存独立的状态卡补丁和原许可证。 |
 | Lucky | [OpenWrt 打包源码](https://github.com/gdy666/luci-app-lucky/tree/b07f65c28bb5fa3da1fea4b8af5ce24a1488e79a) 与 [Lucky 官方发布渠道](https://github.com/gdy666/lucky)。构建脚本使用校验值固定的 ARM64 官方发布包。 |
-| 更新信息 | 官方版本读取 [ImmortalWrt Sysupgrade 服务](https://sysupgrade.immortalwrt.org/)，本项目的候选版本由 GitHub Releases 提供。 |
+| 更新信息 | 读取原厂 LuCI 使用的 [ImmortalWrt 版本清单](https://downloads.immortalwrt.org/.versions.json)，以 [ImmortalWrt Sysupgrade 服务](https://sysupgrade.immortalwrt.org/)作为备用数据来源。本项目的候选版由 GitHub Releases 提供。 |
 
 本仓库公开构建流程、配置和补丁。代码文件的 SPDX 标记和上游项目的许可证适用于各自的内容。随镜像构建取得的第三方二进制固件，例如无线和 NSS 固件，沿用各自许可。发布目录的固件、构建配置、包清单、源提交及哈希用于定位该构建对应的源码版本。
 

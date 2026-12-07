@@ -45,8 +45,11 @@ jobs:
           version="${REQUESTED_VERSION:-}"
           revision="${REQUESTED_REVISION:-1}"
           if [[ -z "$version" ]]; then
-            version=$(curl -fsSL --retry 3 https://sysupgrade.immortalwrt.org/json/v1/overview.json |
-              python3 scripts/latest-immortalwrt.py)
+            if ! version=$(curl -fsSL --connect-timeout 8 --max-time 15 https://downloads.immortalwrt.org/.versions.json |
+                python3 scripts/latest-immortalwrt.py); then
+              version=$(curl -fsSL --retry 3 https://sysupgrade.immortalwrt.org/json/v1/overview.json |
+                python3 scripts/latest-immortalwrt.py)
+            fi
           fi
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$revision" =~ ^[1-9][0-9]*$ ]]
           tag="ax1800-v$version-r$revision"
