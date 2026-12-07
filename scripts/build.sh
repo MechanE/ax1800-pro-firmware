@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-only
 set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 project=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 version=${1:?Usage: bash scripts/build.sh VERSION WORK_DIRECTORY [OWNER/REPO]}
