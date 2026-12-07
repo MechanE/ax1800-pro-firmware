@@ -3,8 +3,10 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tarfile
+from tempfile import TemporaryDirectory
 
 
 build_dir, release_dir = map(Path, sys.argv[1:3])
@@ -37,6 +39,25 @@ required = {
 }
 if missing := required - installed:
     sys.exit(f"Missing packages: {', '.join(sorted(missing))}")
+
+with TemporaryDirectory(prefix="ax1800-verify-") as scratch, tarfile.open(image, mode="r:") as archive:
+    rootfs = Path(scratch) / "rootfs.squashfs"
+    with rootfs.open("wb") as file, archive.extractfile(f"{root}/root") as member:
+        shutil.copyfileobj(member, file)
+    apk_database = subprocess.check_output(
+        ["unsquashfs", "-cat", str(rootfs), "lib/apk/db/installed"], text=True
+    )
+    baked_in = {line[2:] for line in apk_database.splitlines() if line.startswith("P:")}
+    if missing := required - baked_in:
+        sys.exit(f"Packages absent from SquashFS: {', '.join(sorted(missing))}")
+    for filename in (
+        "usr/libexec/ax1800-firmware-check",
+        "www/luci-static/resources/view/system/ax1800-firmware.js",
+        "lib/wifi/mac80211.uc",
+    ):
+        content = subprocess.check_output(["unsquashfs", "-cat", str(rootfs), filename])
+        if not content or (filename.endswith(".uc") and b"let disable_radio" not in content):
+            sys.exit(f"Expected firmware adaptation absent: {filename}")
 
 release_dir.mkdir(parents=True, exist_ok=True)
 tag = f"ax1800-v{version}-r{revision}"
