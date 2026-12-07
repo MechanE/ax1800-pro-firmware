@@ -5,7 +5,7 @@
 | ImmortalWrt | 正式版本标签及该版本发布目录的 feeds.buildinfo。基线 [v25.12.2](https://github.com/immortalwrt/immortalwrt/tree/v25.12.2)。 |
 | 设备支持 | OpenWrt [RE-SS-01 板级提交](https://github.com/openwrt/openwrt/commit/16422510b52af3f14d126923968d34373ef6c7b7)，保留作者与来源。 |
 | NSS 和 ECM | [LiBwrt](https://github.com/LiBwrt/LibWrt/commit/54a6920bd4ac42310290de5c7fa39c590bdfdd48) 和 [NSS 软件包](https://github.com/laipeng668/nss-packages/tree/f9cb6823d1f182990a3bf508af0999ce3f241305) 的适配。 |
-| Honk | [Dae Universe OpenWrt 软件包](https://github.com/daeuniverse/openwrt-packages/tree/2feceaca37f9f54754a95a574a86220f508854ac) 和对应 [Honk 上游](https://github.com/daeuniverse/honk)。 |
+| Honk | [Dae Universe OpenWrt 软件包](https://github.com/daeuniverse/openwrt-packages/tree/2feceaca37f9f54754a95a574a86220f508854ac) 和对应 [官方 ARM64 musl stock-full 发布](https://github.com/daeuniverse/honk/releases/tag/v0.1.0-beta.7)。构建校验发布包与核心二进制，保留上游许可和嵌入面板的第三方声明。 |
 | 猫点饭主题 | [猫点饭主题源码](https://github.com/huladabang/luci-theme-maofan/tree/938b93a515b83aab98c50393a21174984af80de6)，Apache-2.0。仓库保存独立的状态卡补丁和原许可证。 |
 | Lucky | [OpenWrt 打包源码](https://github.com/gdy666/luci-app-lucky/tree/b07f65c28bb5fa3da1fea4b8af5ce24a1488e79a) 与 [Lucky 官方发布渠道](https://github.com/gdy666/lucky)。构建脚本使用校验值固定的 ARM64 官方发布包。 |
 | 更新信息 | 读取原厂 LuCI 使用的 [ImmortalWrt 版本清单](https://downloads.immortalwrt.org/.versions.json)，以 [ImmortalWrt Sysupgrade 服务](https://sysupgrade.immortalwrt.org/)作为备用数据来源。本项目的候选版由 GitHub Releases 提供。 |

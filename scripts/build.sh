@@ -55,6 +55,8 @@ done
 cp -a "$work/maofan/packages/." package/ax1800-addons/
 git apply --check --directory=package/ax1800-addons "$project/patches/maofan.patch"
 git apply --directory=package/ax1800-addons "$project/patches/maofan.patch"
+git apply --directory=package/ax1800-addons "$project/patches/honk-prebuilt.patch"
+bash "$project/scripts/fetch-honk.sh" package/ax1800-addons/honk "$work"
 
 install -Dm0755 "$project/files/usr/libexec/ax1800-firmware-check" files/usr/libexec/ax1800-firmware-check
 while IFS= read -r -d '' path; do
@@ -73,7 +75,7 @@ while IFS= read -r option; do
     grep -Fx "$option" .config
 done < "$project/config/required-options"
 make -j"$jobs" download
-make -j"$jobs"
+make -j"$jobs" || make -j1 V=s
 
 commit=$(git rev-parse HEAD)
 python3 "$project/scripts/verify-image.py" "bin/targets/qualcommax/ipq60xx" \
