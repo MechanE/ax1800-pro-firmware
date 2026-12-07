@@ -1,0 +1,8 @@
+{
+  "admin/system/ax1800-firmware": {
+    "title": "固件更新检测",
+    "order": 74,
+    "action": { "type": "view", "path": "system/ax1800-firmware" },
+    "depends": { "acl": ["luci-app-ax1800-firmware"] }
+  }
+}

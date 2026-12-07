@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -eu
+
+metadata=/etc/ax1800-build
+version=$(sed -n 's/^UPSTREAM_VERSION=//p' "$metadata")
+revision=$(sed -n 's/^PROJECT_REVISION=//p' "$metadata")
+repository=$(sed -n 's/^GITHUB_REPOSITORY=//p' "$metadata")
+printf 'installed %s %s\n' "$version" "$revision"
+
+work=$(mktemp -d)
+trap 'rm -f "$work/upstream" "$work/project"; rmdir "$work"' EXIT
+
+if wget -q -T 8 -O "$work/upstream" 'https://sysupgrade.immortalwrt.org/json/v1/overview.json'; then
+    jsonfilter -i "$work/upstream" -e '@.latest[*]' |
+        grep -Ex '[0-9]+\.[0-9]+\.[0-9]+' |
+        sed 's/^/upstream /' || :
+fi
+
+if printf '%s\n' "$repository" | grep -Eq '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'; then
+    printf 'repository %s\n' "$repository"
+    if wget -q -T 8 -O "$work/project" "https://api.github.com/repos/$repository/releases?per_page=20"; then
+        jsonfilter -i "$work/project" -e '@[@.draft=false].tag_name' |
+            grep -Ex 'ax1800-v[0-9]+\.[0-9]+\.[0-9]+-r[1-9][0-9]*' |
+            sed 's/^/candidate /' || :
+    fi
+fi

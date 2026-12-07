@@ -1,0 +1,9 @@
+{
+  "luci-app-ax1800-firmware": {
+    "description": "Check AX1800 and ImmortalWrt release versions",
+    "read": {
+      "file": { "/usr/libexec/ax1800-firmware-check": ["exec"] },
+      "ubus": { "file": ["exec"] }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+--- a/lucky/Makefile
++++ b/lucky/Makefile
+@@ -3,7 +3,7 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=lucky
+-PKG_VERSION:=3.5.0
++PKG_VERSION:=3.8.1
+ PKG_RELEASE:=1
+ 
+ PKG_LICENSE:=MIT
+@@ -49,8 +49,12 @@
+ endif
+ 
+ PKG_SOURCE:=lucky_$(PKG_VERSION)_Linux_$(LUCKY_ARCH).tar.gz
+-PKG_SOURCE_URL:=https://github.com/gdy666/lucky/releases/download/v$(PKG_VERSION)
+-PKG_HASH:=skip
++PKG_SOURCE_URL:=https://release.66666.host/v$(PKG_VERSION)/$(PKG_VERSION)_lucky
++ifeq ($(LUCKY_ARCH),arm64)
++  PKG_HASH:=ba81af2afab7e18b4c403eebaf11dc361ef56282d4912199209db786386293c3
++else
++  PKG_HASH:=skip
++endif
+ PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+ 
+ include $(INCLUDE_DIR)/package.mk

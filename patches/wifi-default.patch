@@ -1,0 +1,19 @@
+--- a/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc
++++ b/package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc
+@@ -6,6 +6,7 @@
+ const htmode_order = [ "EHT", "HE", "VHT", "HT" ];
+ 
+ let board = json(readfile("/etc/board.json"));
++let disable_radio = board.model?.id == 'jdcloud,re-ss-01';
+ if (!board.wlan)
+ 	exit(0);
+ 
+@@ -98,7 +99,7 @@
+ 
+ 		print(`set ${s}=wifi-device
+ set ${s}.type='mac80211'
+-set ${s}.${id}
++${disable_radio ? `set ${s}.disabled='1'\n` : ''}set ${s}.${id}
+ set ${s}.band='${band_name}'
+ set ${s}.channel='${channel}'
+ set ${s}.htmode='${htmode}'

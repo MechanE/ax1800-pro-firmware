@@ -1,0 +1,14 @@
+CONFIG_TARGET_qualcommax_ipq60xx_DEVICE_jdcloud_re-ss-01=y
+CONFIG_TARGET_ROOTFS_SQUASHFS=y
+CONFIG_KERNEL_DEBUG_INFO_BTF=y
+CONFIG_PACKAGE_honk=y
+CONFIG_PACKAGE_vmlinux-btf-builtin=y
+CONFIG_PACKAGE_kmod-qca-nss-drv=y
+CONFIG_PACKAGE_kmod-qca-nss-ecm=y
+CONFIG_PACKAGE_kmod-ath11k=y
+CONFIG_PACKAGE_kmod-ath11k-ahb=y
+CONFIG_PACKAGE_ath11k-firmware-ipq6018=y
+CONFIG_PACKAGE_ipq-wifi-jdcloud_re-ss-01=y
+CONFIG_PACKAGE_wpad-openssl=y
+CONFIG_PACKAGE_lucky=y
+CONFIG_PACKAGE_luci-app-maofan=y

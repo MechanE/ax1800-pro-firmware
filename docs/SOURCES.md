@@ -1,0 +1,25 @@
+# 构建来源与许可证
+
+| 组件 | 来源 |
+| --- | --- |
+| ImmortalWrt | 正式版本标签及该版本发布目录的 feeds.buildinfo。基线 [v25.12.2](https://github.com/immortalwrt/immortalwrt/tree/v25.12.2)。 |
+| 设备支持 | OpenWrt [RE-SS-01 板级提交](https://github.com/openwrt/openwrt/commit/16422510b52af3f14d126923968d34373ef6c7b7)，保留作者与来源。 |
+| NSS 和 ECM | [LiBwrt](https://github.com/LiBwrt/LibWrt/commit/54a6920bd4ac42310290de5c7fa39c590bdfdd48) 和 [NSS 软件包](https://github.com/laipeng668/nss-packages/tree/f9cb6823d1f182990a3bf508af0999ce3f241305) 的适配。 |
+| Honk | [Dae Universe OpenWrt 软件包](https://github.com/daeuniverse/openwrt-packages/tree/2feceaca37f9f54754a95a574a86220f508854ac) 和对应 [Honk 上游](https://github.com/daeuniverse/honk)。 |
+| 猫点饭主题 | [猫点饭主题源码](https://github.com/huladabang/luci-theme-maofan/tree/938b93a515b83aab98c50393a21174984af80de6)，Apache-2.0。仓库保存独立的状态卡补丁和原许可证。 |
+| Lucky | [OpenWrt 打包源码](https://github.com/gdy666/luci-app-lucky/tree/b07f65c28bb5fa3da1fea4b8af5ce24a1488e79a) 与 [Lucky 官方发布渠道](https://github.com/gdy666/lucky)。构建脚本使用校验值固定的 ARM64 官方发布包。 |
+| 更新信息 | 官方版本读取 [ImmortalWrt Sysupgrade 服务](https://sysupgrade.immortalwrt.org/)，本项目的候选版本由 GitHub Releases 提供。 |
+
+本仓库公开构建流程、配置和补丁。代码文件的 SPDX 标记和上游项目的许可证适用于各自的内容。随镜像构建取得的第三方二进制固件，例如无线和 NSS 固件，沿用各自许可。发布目录的固件、构建配置、包清单、源提交及哈希用于定位该构建对应的源码版本。
+
+## 在 Ubuntu 24.04 本地构建
+
+安装工作流中的构建依赖，以普通用户执行：
+
+```bash
+bash scripts/build.sh 25.12.2 /path/to/linux-build-dir
+```
+
+构建目录应位于 Linux 文件系统。WSL 下可用 Ubuntu 文件系统中的目录。配置 GitHub 发布检测时，将项目的 `OWNER/REPO` 作为第三个参数。GitHub Actions 自动填入所属仓库。
+
+构建产物位于构建目录的 `release/`，包括适用机型的候选镜像、包清单、源版本和 SHA-256。自动构建发布的是候选版，实机验收结果可另外记录到发布说明。
