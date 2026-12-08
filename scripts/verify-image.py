@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,9 @@ required = {
     "honk", "luci-app-honk", "lucky", "luci-app-maofan", "luci-theme-maofan",
     "kmod-qca-nss-drv", "kmod-qca-nss-ecm", "kmod-ath11k", "kmod-ath11k-ahb",
     "ath11k-firmware-ipq6018", "ipq-wifi-jdcloud_re-ss-01", "wpad-openssl",
+    "kmod-zram", "zram-swap",
+    "vlmcsd", "luci-app-vlmcsd", "luci-i18n-vlmcsd-zh-cn",
+    "miniupnpd-nftables", "luci-app-upnp", "luci-i18n-upnp-zh-cn",
 }
 if missing := required - installed:
     sys.exit(f"Missing packages: {', '.join(sorted(missing))}")
@@ -54,10 +58,61 @@ with TemporaryDirectory(prefix="ax1800-verify-") as scratch, tarfile.open(image,
         "usr/libexec/ax1800-firmware-check",
         "www/luci-static/resources/view/system/ax1800-firmware.js",
         "lib/wifi/mac80211.uc",
+        "etc/init.d/zram",
+        "usr/bin/vlmcsd",
+        "usr/sbin/miniupnpd",
+        "usr/share/luci/menu.d/luci-app-vlmcsd.json",
+        "usr/share/luci/menu.d/luci-app-upnp.json",
+        "lib/upgrade/re-ss-01.sh",
     ):
         content = subprocess.check_output(["unsquashfs", "-cat", str(rootfs), filename])
         if not content or (filename.endswith(".uc") and b"let disable_radio" not in content):
             sys.exit(f"Expected firmware adaptation absent: {filename}")
+
+    platform = subprocess.check_output(
+        ["unsquashfs", "-cat", str(rootfs), "lib/upgrade/platform.sh"]
+    )
+    if b're_ss_01_check_image "$1"' not in platform or b're_ss_01_do_upgrade "$1" || exit 1' not in platform:
+        sys.exit("RE-SS-01 upgrade checks are not wired into sysupgrade")
+
+    for service, expected in (
+        ("vlmcsd", {"enabled": "0", "auto_activate": "0", "internet_access": "0"}),
+        ("upnpd", {"enabled": "0", "secure_mode": "1", "internal_iface": "lan"}),
+    ):
+        config = subprocess.check_output(
+            ["unsquashfs", "-cat", str(rootfs), f"etc/config/{service}"], text=True
+        )
+        options = {}
+        for line in config.splitlines():
+            fields = shlex.split(line, comments=True)
+            if len(fields) == 3 and fields[0] == "option":
+                options[fields[1]] = fields[2]
+        if any(options.get(key) != value for key, value in expected.items()):
+            sys.exit(f"Unexpected {service} defaults in the firmware")
+
+    metadata = subprocess.check_output(
+        ["unsquashfs", "-cat", str(rootfs), "etc/ax1800-build"], text=True
+    ).splitlines()
+    if f"UPSTREAM_VERSION={version}" not in metadata or f"PROJECT_REVISION={revision}" not in metadata:
+        sys.exit("The firmware release metadata does not match the requested version and revision")
+
+    defaults = subprocess.check_output(
+        ["unsquashfs", "-cat", str(rootfs), "etc/uci-defaults/60-ax1800-zram"], text=True
+    )
+    if "zram_size_mb=128" not in defaults:
+        sys.exit("The default ZRAM capacity is absent from the firmware")
+
+    boot_link = subprocess.check_output(
+        ["unsquashfs", "-ll", str(rootfs), "etc/rc.d/S15zram"], text=True
+    )
+    if "etc/rc.d/S15zram -> ../init.d/zram" not in boot_link:
+        sys.exit("ZRAM swap is not enabled at boot")
+
+    modules = subprocess.check_output(["unsquashfs", "-ls", str(rootfs), "lib/modules"], text=True)
+    for module in ("zram.ko", "zsmalloc.ko"):
+        if not any(path.endswith((f"/{module}", f"/{module}.gz", f"/{module}.xz", f"/{module}.zst"))
+                   for path in modules.splitlines()):
+            sys.exit(f"The firmware is missing {module}")
 
 release_dir.mkdir(parents=True, exist_ok=True)
 tag = f"ax1800-v{version}-r{revision}"

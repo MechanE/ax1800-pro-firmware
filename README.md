@@ -27,6 +27,8 @@ flowchart LR
 | 2.4 GHz / 5 GHz | 使用同一内核构建的 ath11k AHB 模块、IPQ6018 固件、RE-SS-01 板级数据和 WPA 软件。首次启动保持无线关闭，可在 LuCI 中按需开启。 |
 | NSS 状态 | 猫点饭主题可显示 NSS 启用状态及 IPv4、IPv6 的实时 ECM 连接数，便于区分哪些连接实际进入硬件加速。主题改动随补丁一起维护。 |
 | Honk 和 Lucky | 保留 Honk 的官方 APK 源，内置 Lucky 3.8.1 和 LuCI 管理页。Lucky 保持默认关闭。 |
+| ZRAM 交换空间 | R2 开机启用 128 MiB 的 LZO 压缩交换空间，使用内存存放压缩页面。可通过 `system.@system[0].zram_size_mb` 调整容量。 |
+| KMS 和 UPnP | 内置 vlmcsd 和 nftables 版 miniupnpd，均有 LuCI 管理页及简体中文翻译。两个服务默认关闭。 |
 | 固件更新检测 | LuCI 读取 ImmortalWrt 官方更新信息，同时单独显示本项目的 GitHub 构建版本。 |
 
 ```mermaid
@@ -41,10 +43,12 @@ flowchart LR
 
 ## 支持范围
 
-目标为 **JDCloud RE-SS-01**，平台 `qualcommax/ipq60xx`。更新检测只提供版本和候选发布页。实机写入使用已验证分区布局对应的维护流程，目标为主内核 `0:HLOS` 和 `rootfs`。U-Boot、GPT、BOOTCONFIG、ART 和备用内核保留。
+目标为 **JDCloud RE-SS-01**，平台 `qualcommax/ipq60xx`。更新检测提供版本和候选发布页。已经运行 R2 的设备可在 LuCI 的「系统 → 备份与升级」上传本项目的 sysupgrade 镜像。固件会在校验和写入阶段核对 eMMC 布局及 BOOTCONFIG，并逐项校验写入结果。支持已验证的 12 MiB 主内核 `0:HLOS` 和 2 GiB `rootfs` 布局，两者是唯一写入目标。U-Boot、GPT、BOOTCONFIG、ART 和备用内核保留。由 R1 首次进入 R2 仍使用受保护的维护镜像。
 
 ## 构建与源码
 
 构建入口为 `scripts/build.sh`。它检出 ImmortalWrt 的正式版本，读取对应的官方 `feeds.buildinfo`，并应用仓库内的设备、NSS、Wi-Fi、主题和更新检测配置。首次验证基线为 `v25.12.2` / `4fc16f2985a358bd43bb522e43f05395fcbd6ed5`。
+
+构建 25.12.2 R2 时使用 `AX1800_REVISION=2 bash scripts/build.sh 25.12.2 <Linux构建目录>`。
 
 GitHub Actions 读取 ImmortalWrt 官方服务发布的稳定版，构建成功后生成 GitHub 候选发布。上游改动若导致补丁或构建检查失败，该次构建会停止。源代码补丁保存原项目的授权，第三方组件按各自许可证分发。见 [来源与许可证](docs/SOURCES.md)。

@@ -2689,29 +2689,37 @@ index 0000000000..598298a661
 +commit firewall
 +UCI
 diff --git a/target/linux/qualcommax/ipq60xx/base-files/lib/upgrade/platform.sh b/target/linux/qualcommax/ipq60xx/base-files/lib/upgrade/platform.sh
-index d31363521f..bffbe3eb1c 100644
+index d313635..eee6640 100644
 --- a/target/linux/qualcommax/ipq60xx/base-files/lib/upgrade/platform.sh
 +++ b/target/linux/qualcommax/ipq60xx/base-files/lib/upgrade/platform.sh
+@@ -1,7 +1,7 @@
+ PART_NAME=firmware
+ REQUIRE_IMAGE_METADATA=1
+ 
+-RAMFS_COPY_BIN='fw_printenv fw_setenv head'
++RAMFS_COPY_BIN='fw_printenv fw_setenv head sha256sum'
+ RAMFS_COPY_DATA='/etc/fw_env.config /var/lock/fw_printenv.lock'
+ 
+ remove_oem_ubi_volume() {
 @@ -78,7 +78,11 @@ tplink_do_upgrade() {
  }
  
  platform_check_image() {
 -	return 0;
 +	if [ "$(board_name)" = "jdcloud,re-ss-01" ]; then
-+		echo "RE-SS-01 persistent upgrade is disabled pending partition validation." >&2
-+		return 74
++		re_ss_01_check_image "$1"
++		return $?
 +	fi
 +	return 0
  }
  
  
-@@ -106,6 +110,10 @@ EOF
+@@ -106,6 +110,9 @@ EOF
  
  platform_do_upgrade() {
  	case "$(board_name)" in
 +	jdcloud,re-ss-01)
-+		echo "RE-SS-01 persistent upgrade is disabled." >&2
-+		exit 1
++		re_ss_01_do_upgrade "$1" || exit 1
 +		;;
  	alfa-network,ap120c-ax)
  		CI_UBIPART="rootfs_1"
