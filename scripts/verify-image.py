@@ -69,6 +69,12 @@ with TemporaryDirectory(prefix="ax1800-verify-") as scratch, tarfile.open(image,
         if not content or (filename.endswith(".uc") and b"let disable_radio" not in content):
             sys.exit(f"Expected firmware adaptation absent: {filename}")
 
+    upgrade_view = "www/luci-static/resources/view/system/ax1800-firmware.js"
+    packaged_view = subprocess.check_output(["unsquashfs", "-cat", str(rootfs), upgrade_view])
+    source_view = Path(__file__).resolve().parents[1] / "files" / upgrade_view
+    if packaged_view != source_view.read_bytes():
+        sys.exit("The LuCI firmware update view does not match this project's source")
+
     platform = subprocess.check_output(
         ["unsquashfs", "-cat", str(rootfs), "lib/upgrade/platform.sh"]
     )
@@ -107,6 +113,19 @@ with TemporaryDirectory(prefix="ax1800-verify-") as scratch, tarfile.open(image,
     )
     if "etc/rc.d/S15zram -> ../init.d/zram" not in boot_link:
         sys.exit("ZRAM swap is not enabled at boot")
+
+    lucky_info = subprocess.check_output(
+        ["unsquashfs", "-cat", str(rootfs), "usr/share/lucky/core-info"], text=True
+    ).splitlines()
+    lucky_core = subprocess.check_output(["unsquashfs", "-cat", str(rootfs), "usr/bin/lucky"])
+    if len(lucky_info) != 3 or not all(lucky_info) or lucky_info[2] != hashlib.sha256(lucky_core).hexdigest():
+        sys.exit("Packaged Lucky metadata does not match the installed executable")
+
+    lucky_boot = subprocess.check_output(
+        ["unsquashfs", "-ll", str(rootfs), "etc/rc.d/S98ax1800-lucky-cache"], text=True
+    )
+    if "etc/rc.d/S98ax1800-lucky-cache -> ../init.d/ax1800-lucky-cache" not in lucky_boot:
+        sys.exit("The guarded Lucky cache warmup is not enabled at boot")
 
     modules = subprocess.check_output(["unsquashfs", "-ls", str(rootfs), "lib/modules"], text=True)
     for module in ("zram.ko", "zsmalloc.ko"):
